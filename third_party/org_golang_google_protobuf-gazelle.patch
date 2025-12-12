@@ -1,5 +1,5 @@
 diff -urN a/BUILD.bazel b/BUILD.bazel
---- a/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/BUILD.bazel	1969-12-31 16:00:00
 +++ b/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,7 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -10,9 +10,9 @@ diff -urN a/BUILD.bazel b/BUILD.bazel
 +    deps = ["//internal/version"],
 +)
 diff -urN a/cmd/protoc-gen-go/BUILD.bazel b/cmd/protoc-gen-go/BUILD.bazel
---- a/cmd/protoc-gen-go/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,47 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
 +
 +go_library(
@@ -38,15 +38,22 @@ diff -urN a/cmd/protoc-gen-go/BUILD.bazel b/cmd/protoc-gen-go/BUILD.bazel
 +    srcs = [
 +        "annotation_test.go",
 +        "enumprefix_test.go",
++        "importoption_test.go",
 +        "retention_test.go",
++        "visibility_test.go",
 +    ],
 +    embed = [":protoc-gen-go_lib"],
 +    deps = [
 +        "//cmd/protoc-gen-go/testdata/enumprefix",
++        "//cmd/protoc-gen-go/testdata/import_option",
++        "//cmd/protoc-gen-go/testdata/import_option_custom",
 +        "//cmd/protoc-gen-go/testdata/retention",
++        "//cmd/protoc-gen-go/testdata/visibility",
 +        "//encoding/prototext",
++        "//encoding/protowire",
 +        "//internal/genid",
 +        "//proto",
++        "//reflect/protodesc",
 +        "//reflect/protoreflect",
 +        "//testing/protocmp",
 +        "//types/descriptorpb",
@@ -54,7 +61,7 @@ diff -urN a/cmd/protoc-gen-go/BUILD.bazel b/cmd/protoc-gen-go/BUILD.bazel
 +    ],
 +)
 diff -urN a/cmd/protoc-gen-go/builder_test/BUILD.bazel b/cmd/protoc-gen-go/builder_test/BUILD.bazel
---- a/cmd/protoc-gen-go/builder_test/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/builder_test/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/builder_test/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,11 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -69,7 +76,7 @@ diff -urN a/cmd/protoc-gen-go/builder_test/BUILD.bazel b/cmd/protoc-gen-go/build
 +    ],
 +)
 diff -urN a/cmd/protoc-gen-go/descriptor_test/BUILD.bazel b/cmd/protoc-gen-go/descriptor_test/BUILD.bazel
---- a/cmd/protoc-gen-go/descriptor_test/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/descriptor_test/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/descriptor_test/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,11 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -84,7 +91,7 @@ diff -urN a/cmd/protoc-gen-go/descriptor_test/BUILD.bazel b/cmd/protoc-gen-go/de
 +    ],
 +)
 diff -urN a/cmd/protoc-gen-go/internal_gengo/BUILD.bazel b/cmd/protoc-gen-go/internal_gengo/BUILD.bazel
---- a/cmd/protoc-gen-go/internal_gengo/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/internal_gengo/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/internal_gengo/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,38 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -126,7 +133,7 @@ diff -urN a/cmd/protoc-gen-go/internal_gengo/BUILD.bazel b/cmd/protoc-gen-go/int
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/name_clash_test/BUILD.bazel b/cmd/protoc-gen-go/name_clash_test/BUILD.bazel
---- a/cmd/protoc-gen-go/name_clash_test/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/name_clash_test/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/name_clash_test/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,24 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -154,7 +161,7 @@ diff -urN a/cmd/protoc-gen-go/name_clash_test/BUILD.bazel b/cmd/protoc-gen-go/na
 +    ],
 +)
 diff -urN a/cmd/protoc-gen-go/opaque_default_test/BUILD.bazel b/cmd/protoc-gen-go/opaque_default_test/BUILD.bazel
---- a/cmd/protoc-gen-go/opaque_default_test/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/opaque_default_test/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/opaque_default_test/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,10 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -168,7 +175,7 @@ diff -urN a/cmd/protoc-gen-go/opaque_default_test/BUILD.bazel b/cmd/protoc-gen-g
 +    ],
 +)
 diff -urN a/cmd/protoc-gen-go/opaque_map_test/BUILD.bazel b/cmd/protoc-gen-go/opaque_map_test/BUILD.bazel
---- a/cmd/protoc-gen-go/opaque_map_test/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/opaque_map_test/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/opaque_map_test/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,7 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -179,9 +186,9 @@ diff -urN a/cmd/protoc-gen-go/opaque_map_test/BUILD.bazel b/cmd/protoc-gen-go/op
 +    deps = ["//internal/testprotos/testeditions/testeditions_opaque"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/BUILD.bazel b/cmd/protoc-gen-go/testdata/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,41 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
 +
 +go_test(
@@ -199,6 +206,9 @@ diff -urN a/cmd/protoc-gen-go/testdata/BUILD.bazel b/cmd/protoc-gen-go/testdata/
 +        "//cmd/protoc-gen-go/testdata/extensions/extra",
 +        "//cmd/protoc-gen-go/testdata/extensions/proto3",
 +        "//cmd/protoc-gen-go/testdata/fieldnames",
++        "//cmd/protoc-gen-go/testdata/import_option",
++        "//cmd/protoc-gen-go/testdata/import_option_custom",
++        "//cmd/protoc-gen-go/testdata/import_option_unlinked",
 +        "//cmd/protoc-gen-go/testdata/import_public",
 +        "//cmd/protoc-gen-go/testdata/import_public/sub",
 +        "//cmd/protoc-gen-go/testdata/import_public/sub2",
@@ -214,15 +224,16 @@ diff -urN a/cmd/protoc-gen-go/testdata/BUILD.bazel b/cmd/protoc-gen-go/testdata/
 +        "//cmd/protoc-gen-go/testdata/proto3",
 +        "//cmd/protoc-gen-go/testdata/protoeditions",
 +        "//cmd/protoc-gen-go/testdata/retention",
++        "//cmd/protoc-gen-go/testdata/visibility",
 +        "//internal/filedesc",
 +        "//reflect/protoreflect",
 +        "//reflect/protoregistry",
 +    ],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/annotations/BUILD.bazel b/cmd/protoc-gen-go/testdata/annotations/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/annotations/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/annotations/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/annotations/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
 +
 +go_library(
@@ -231,7 +242,6 @@ diff -urN a/cmd/protoc-gen-go/testdata/annotations/BUILD.bazel b/cmd/protoc-gen-
 +    importpath = "google.golang.org/protobuf/cmd/protoc-gen-go/testdata/annotations",
 +    visibility = ["//visibility:public"],
 +    deps = [
-+        "//proto",
 +        "//reflect/protoreflect",
 +        "//runtime/protoimpl",
 +    ],
@@ -243,7 +253,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/annotations/BUILD.bazel b/cmd/protoc-gen-
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/comments/BUILD.bazel b/cmd/protoc-gen-go/testdata/comments/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/comments/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/comments/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/comments/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -268,7 +278,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/comments/BUILD.bazel b/cmd/protoc-gen-go/
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/enumprefix/BUILD.bazel b/cmd/protoc-gen-go/testdata/enumprefix/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/enumprefix/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/enumprefix/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/enumprefix/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -291,7 +301,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/enumprefix/BUILD.bazel b/cmd/protoc-gen-g
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/extensions/base/BUILD.bazel b/cmd/protoc-gen-go/testdata/extensions/base/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/extensions/base/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/extensions/base/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/extensions/base/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -313,7 +323,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/extensions/base/BUILD.bazel b/cmd/protoc-
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/extensions/ext/BUILD.bazel b/cmd/protoc-gen-go/testdata/extensions/ext/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/extensions/ext/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/extensions/ext/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/extensions/ext/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -337,7 +347,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/extensions/ext/BUILD.bazel b/cmd/protoc-g
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/extensions/extra/BUILD.bazel b/cmd/protoc-gen-go/testdata/extensions/extra/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/extensions/extra/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/extensions/extra/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/extensions/extra/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -359,7 +369,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/extensions/extra/BUILD.bazel b/cmd/protoc
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/extensions/proto3/BUILD.bazel b/cmd/protoc-gen-go/testdata/extensions/proto3/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/extensions/proto3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/extensions/proto3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/extensions/proto3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -382,7 +392,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/extensions/proto3/BUILD.bazel b/cmd/proto
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/fieldnames/BUILD.bazel b/cmd/protoc-gen-go/testdata/fieldnames/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/fieldnames/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/fieldnames/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/fieldnames/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -403,8 +413,77 @@ diff -urN a/cmd/protoc-gen-go/testdata/fieldnames/BUILD.bazel b/cmd/protoc-gen-g
 +    actual = ":fieldnames",
 +    visibility = ["//visibility:public"],
 +)
+diff -urN a/cmd/protoc-gen-go/testdata/import_option/BUILD.bazel b/cmd/protoc-gen-go/testdata/import_option/BUILD.bazel
+--- a/cmd/protoc-gen-go/testdata/import_option/BUILD.bazel	1969-12-31 16:00:00
++++ b/cmd/protoc-gen-go/testdata/import_option/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
+@@ -0,0 +1,19 @@
++load("@io_bazel_rules_go//go:def.bzl", "go_library")
++
++go_library(
++    name = "import_option",
++    srcs = ["import_option.pb.go"],
++    importpath = "google.golang.org/protobuf/cmd/protoc-gen-go/testdata/import_option",
++    visibility = ["//visibility:public"],
++    deps = [
++        "//reflect/protoreflect",
++        "//runtime/protoimpl",
++        "//types/descriptorpb",
++    ],
++)
++
++alias(
++    name = "go_default_library",
++    actual = ":import_option",
++    visibility = ["//visibility:public"],
++)
+diff -urN a/cmd/protoc-gen-go/testdata/import_option_custom/BUILD.bazel b/cmd/protoc-gen-go/testdata/import_option_custom/BUILD.bazel
+--- a/cmd/protoc-gen-go/testdata/import_option_custom/BUILD.bazel	1969-12-31 16:00:00
++++ b/cmd/protoc-gen-go/testdata/import_option_custom/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
+@@ -0,0 +1,19 @@
++load("@io_bazel_rules_go//go:def.bzl", "go_library")
++
++go_library(
++    name = "import_option_custom",
++    srcs = ["import_option_custom.pb.go"],
++    importpath = "google.golang.org/protobuf/cmd/protoc-gen-go/testdata/import_option_custom",
++    visibility = ["//visibility:public"],
++    deps = [
++        "//reflect/protoreflect",
++        "//runtime/protoimpl",
++        "//types/descriptorpb",
++    ],
++)
++
++alias(
++    name = "go_default_library",
++    actual = ":import_option_custom",
++    visibility = ["//visibility:public"],
++)
+diff -urN a/cmd/protoc-gen-go/testdata/import_option_unlinked/BUILD.bazel b/cmd/protoc-gen-go/testdata/import_option_unlinked/BUILD.bazel
+--- a/cmd/protoc-gen-go/testdata/import_option_unlinked/BUILD.bazel	1969-12-31 16:00:00
++++ b/cmd/protoc-gen-go/testdata/import_option_unlinked/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
+@@ -0,0 +1,19 @@
++load("@io_bazel_rules_go//go:def.bzl", "go_library")
++
++go_library(
++    name = "import_option_unlinked",
++    srcs = ["import_option_unlinked.pb.go"],
++    importpath = "google.golang.org/protobuf/cmd/protoc-gen-go/testdata/import_option_unlinked",
++    visibility = ["//visibility:public"],
++    deps = [
++        "//reflect/protoreflect",
++        "//runtime/protoimpl",
++        "//types/descriptorpb",
++    ],
++)
++
++alias(
++    name = "go_default_library",
++    actual = ":import_option_unlinked",
++    visibility = ["//visibility:public"],
++)
 diff -urN a/cmd/protoc-gen-go/testdata/import_public/BUILD.bazel b/cmd/protoc-gen-go/testdata/import_public/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/import_public/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/import_public/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/import_public/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,24 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -432,7 +511,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/import_public/BUILD.bazel b/cmd/protoc-ge
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/import_public/sub/BUILD.bazel b/cmd/protoc-gen-go/testdata/import_public/sub/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/import_public/sub/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/import_public/sub/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/import_public/sub/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,22 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -458,7 +537,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/import_public/sub/BUILD.bazel b/cmd/proto
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/import_public/sub2/BUILD.bazel b/cmd/protoc-gen-go/testdata/import_public/sub2/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/import_public/sub2/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/import_public/sub2/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/import_public/sub2/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -480,7 +559,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/import_public/sub2/BUILD.bazel b/cmd/prot
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/imports/BUILD.bazel b/cmd/protoc-gen-go/testdata/imports/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/imports/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/imports/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/imports/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,26 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -510,7 +589,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/imports/BUILD.bazel b/cmd/protoc-gen-go/t
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/imports/fmt/BUILD.bazel b/cmd/protoc-gen-go/testdata/imports/fmt/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/imports/fmt/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/imports/fmt/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/imports/fmt/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -532,7 +611,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/imports/fmt/BUILD.bazel b/cmd/protoc-gen-
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/imports/test_a_1/BUILD.bazel b/cmd/protoc-gen-go/testdata/imports/test_a_1/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/imports/test_a_1/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/imports/test_a_1/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/imports/test_a_1/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -557,7 +636,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/imports/test_a_1/BUILD.bazel b/cmd/protoc
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/imports/test_a_2/BUILD.bazel b/cmd/protoc-gen-go/testdata/imports/test_a_2/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/imports/test_a_2/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/imports/test_a_2/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/imports/test_a_2/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -582,7 +661,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/imports/test_a_2/BUILD.bazel b/cmd/protoc
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/imports/test_b_1/BUILD.bazel b/cmd/protoc-gen-go/testdata/imports/test_b_1/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/imports/test_b_1/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/imports/test_b_1/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/imports/test_b_1/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -607,7 +686,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/imports/test_b_1/BUILD.bazel b/cmd/protoc
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/issue780_oneof_conflict/BUILD.bazel b/cmd/protoc-gen-go/testdata/issue780_oneof_conflict/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/issue780_oneof_conflict/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/issue780_oneof_conflict/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/issue780_oneof_conflict/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -629,7 +708,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/issue780_oneof_conflict/BUILD.bazel b/cmd
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nameclash/BUILD.bazel b/cmd/protoc-gen-go/testdata/nameclash/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nameclash/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nameclash/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nameclash/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,22 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -655,7 +734,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nameclash/BUILD.bazel b/cmd/protoc-gen-go
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid/BUILD.bazel b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -678,7 +757,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid/BUILD.ba
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid3/BUILD.bazel b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid3/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -701,7 +780,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_hybrid3/BUILD.b
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque/BUILD.bazel b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -724,7 +803,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque/BUILD.ba
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque3/BUILD.bazel b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque3/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -747,7 +826,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_opaque3/BUILD.b
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open/BUILD.bazel b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -770,7 +849,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open/BUILD.baze
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open3/BUILD.bazel b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open3/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -793,7 +872,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nameclash/test_name_clash_open3/BUILD.baz
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/nopackage/BUILD.bazel b/cmd/protoc-gen-go/testdata/nopackage/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/nopackage/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/nopackage/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/nopackage/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -815,7 +894,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/nopackage/BUILD.bazel b/cmd/protoc-gen-go
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/proto2/BUILD.bazel b/cmd/protoc-gen-go/testdata/proto2/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/proto2/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/proto2/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/proto2/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,23 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -842,7 +921,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/proto2/BUILD.bazel b/cmd/protoc-gen-go/te
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/proto3/BUILD.bazel b/cmd/protoc-gen-go/testdata/proto3/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/proto3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/proto3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/proto3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -867,7 +946,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/proto3/BUILD.bazel b/cmd/protoc-gen-go/te
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/protoeditions/BUILD.bazel b/cmd/protoc-gen-go/testdata/protoeditions/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/protoeditions/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/protoeditions/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/protoeditions/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,25 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -896,7 +975,7 @@ diff -urN a/cmd/protoc-gen-go/testdata/protoeditions/BUILD.bazel b/cmd/protoc-ge
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/cmd/protoc-gen-go/testdata/retention/BUILD.bazel b/cmd/protoc-gen-go/testdata/retention/BUILD.bazel
---- a/cmd/protoc-gen-go/testdata/retention/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/cmd/protoc-gen-go/testdata/retention/BUILD.bazel	1969-12-31 16:00:00
 +++ b/cmd/protoc-gen-go/testdata/retention/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,22 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -921,8 +1000,30 @@ diff -urN a/cmd/protoc-gen-go/testdata/retention/BUILD.bazel b/cmd/protoc-gen-go
 +    actual = ":retention",
 +    visibility = ["//visibility:public"],
 +)
+diff -urN a/cmd/protoc-gen-go/testdata/visibility/BUILD.bazel b/cmd/protoc-gen-go/testdata/visibility/BUILD.bazel
+--- a/cmd/protoc-gen-go/testdata/visibility/BUILD.bazel	1969-12-31 16:00:00
++++ b/cmd/protoc-gen-go/testdata/visibility/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
+@@ -0,0 +1,18 @@
++load("@io_bazel_rules_go//go:def.bzl", "go_library")
++
++go_library(
++    name = "visibility",
++    srcs = ["visibility.pb.go"],
++    importpath = "google.golang.org/protobuf/cmd/protoc-gen-go/testdata/visibility",
++    visibility = ["//visibility:public"],
++    deps = [
++        "//reflect/protoreflect",
++        "//runtime/protoimpl",
++    ],
++)
++
++alias(
++    name = "go_default_library",
++    actual = ":visibility",
++    visibility = ["//visibility:public"],
++)
 diff -urN a/compiler/protogen/BUILD.bazel b/compiler/protogen/BUILD.bazel
---- a/compiler/protogen/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/compiler/protogen/BUILD.bazel	1969-12-31 16:00:00
 +++ b/compiler/protogen/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,47 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -973,7 +1074,7 @@ diff -urN a/compiler/protogen/BUILD.bazel b/compiler/protogen/BUILD.bazel
 +    ],
 +)
 diff -urN a/encoding/BUILD.bazel b/encoding/BUILD.bazel
---- a/encoding/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/encoding/BUILD.bazel	1969-12-31 16:00:00
 +++ b/encoding/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,12 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -989,7 +1090,7 @@ diff -urN a/encoding/BUILD.bazel b/encoding/BUILD.bazel
 +    ],
 +)
 diff -urN a/encoding/protodelim/BUILD.bazel b/encoding/protodelim/BUILD.bazel
---- a/encoding/protodelim/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/encoding/protodelim/BUILD.bazel	1969-12-31 16:00:00
 +++ b/encoding/protodelim/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,31 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1024,9 +1125,9 @@ diff -urN a/encoding/protodelim/BUILD.bazel b/encoding/protodelim/BUILD.bazel
 +    ],
 +)
 diff -urN a/encoding/protojson/BUILD.bazel b/encoding/protojson/BUILD.bazel
---- a/encoding/protojson/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/encoding/protojson/BUILD.bazel	1969-12-31 16:00:00
 +++ b/encoding/protojson/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,69 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 +
 +go_library(
@@ -1078,7 +1179,6 @@ diff -urN a/encoding/protojson/BUILD.bazel b/encoding/protojson/BUILD.bazel
 +        "//internal/flags",
 +        "//internal/testprotos/editionsfuzztest",
 +        "//internal/testprotos/test",
-+        "//internal/testprotos/test/weak1",
 +        "//internal/testprotos/textpb2",
 +        "//internal/testprotos/textpb3",
 +        "//internal/testprotos/textpbeditions",
@@ -1098,9 +1198,9 @@ diff -urN a/encoding/protojson/BUILD.bazel b/encoding/protojson/BUILD.bazel
 +    ],
 +)
 diff -urN a/encoding/prototext/BUILD.bazel b/encoding/prototext/BUILD.bazel
---- a/encoding/prototext/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/encoding/prototext/BUILD.bazel	1969-12-31 16:00:00
 +++ b/encoding/prototext/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,68 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 +
 +go_library(
@@ -1151,8 +1251,6 @@ diff -urN a/encoding/prototext/BUILD.bazel b/encoding/prototext/BUILD.bazel
 +        "//internal/flags",
 +        "//internal/protobuild",
 +        "//internal/testprotos/editionsfuzztest",
-+        "//internal/testprotos/test",
-+        "//internal/testprotos/test/weak1",
 +        "//internal/testprotos/textpb2",
 +        "//internal/testprotos/textpb3",
 +        "//internal/testprotos/textpbeditions",
@@ -1172,7 +1270,7 @@ diff -urN a/encoding/prototext/BUILD.bazel b/encoding/prototext/BUILD.bazel
 +    ],
 +)
 diff -urN a/encoding/protowire/BUILD.bazel b/encoding/protowire/BUILD.bazel
---- a/encoding/protowire/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/encoding/protowire/BUILD.bazel	1969-12-31 16:00:00
 +++ b/encoding/protowire/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1197,7 +1295,7 @@ diff -urN a/encoding/protowire/BUILD.bazel b/encoding/protowire/BUILD.bazel
 +    embed = [":protowire"],
 +)
 diff -urN a/internal/benchmarks/BUILD.bazel b/internal/benchmarks/BUILD.bazel
---- a/internal/benchmarks/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/benchmarks/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/benchmarks/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -1220,7 +1318,7 @@ diff -urN a/internal/benchmarks/BUILD.bazel b/internal/benchmarks/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/benchmarks/micro/BUILD.bazel b/internal/benchmarks/micro/BUILD.bazel
---- a/internal/benchmarks/micro/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/benchmarks/micro/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/benchmarks/micro/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,14 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -1238,7 +1336,7 @@ diff -urN a/internal/benchmarks/micro/BUILD.bazel b/internal/benchmarks/micro/BU
 +    ],
 +)
 diff -urN a/internal/cmd/generate-corpus/BUILD.bazel b/internal/cmd/generate-corpus/BUILD.bazel
---- a/internal/cmd/generate-corpus/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/cmd/generate-corpus/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/cmd/generate-corpus/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
@@ -1263,7 +1361,7 @@ diff -urN a/internal/cmd/generate-corpus/BUILD.bazel b/internal/cmd/generate-cor
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/cmd/generate-protos/BUILD.bazel b/internal/cmd/generate-protos/BUILD.bazel
---- a/internal/cmd/generate-protos/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/cmd/generate-protos/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/cmd/generate-protos/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
@@ -1287,7 +1385,7 @@ diff -urN a/internal/cmd/generate-protos/BUILD.bazel b/internal/cmd/generate-pro
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/cmd/generate-types/BUILD.bazel b/internal/cmd/generate-types/BUILD.bazel
---- a/internal/cmd/generate-types/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/cmd/generate-types/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/cmd/generate-types/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
@@ -1310,7 +1408,7 @@ diff -urN a/internal/cmd/generate-types/BUILD.bazel b/internal/cmd/generate-type
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/cmd/pbdump/BUILD.bazel b/internal/cmd/pbdump/BUILD.bazel
---- a/internal/cmd/pbdump/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/cmd/pbdump/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/cmd/pbdump/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,35 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
@@ -1349,7 +1447,7 @@ diff -urN a/internal/cmd/pbdump/BUILD.bazel b/internal/cmd/pbdump/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/conformance/BUILD.bazel b/internal/conformance/BUILD.bazel
---- a/internal/conformance/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/conformance/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/conformance/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,14 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -1367,7 +1465,7 @@ diff -urN a/internal/conformance/BUILD.bazel b/internal/conformance/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/descfmt/BUILD.bazel b/internal/descfmt/BUILD.bazel
---- a/internal/descfmt/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/descfmt/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/descfmt/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,29 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1400,7 +1498,7 @@ diff -urN a/internal/descfmt/BUILD.bazel b/internal/descfmt/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/descopts/BUILD.bazel b/internal/descopts/BUILD.bazel
---- a/internal/descopts/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/descopts/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/descopts/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1419,7 +1517,7 @@ diff -urN a/internal/descopts/BUILD.bazel b/internal/descopts/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/detrand/BUILD.bazel b/internal/detrand/BUILD.bazel
---- a/internal/detrand/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/detrand/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/detrand/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1443,7 +1541,7 @@ diff -urN a/internal/detrand/BUILD.bazel b/internal/detrand/BUILD.bazel
 +    embed = [":detrand"],
 +)
 diff -urN a/internal/editiondefaults/BUILD.bazel b/internal/editiondefaults/BUILD.bazel
---- a/internal/editiondefaults/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/editiondefaults/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/editiondefaults/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1462,7 +1560,7 @@ diff -urN a/internal/editiondefaults/BUILD.bazel b/internal/editiondefaults/BUIL
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/editionssupport/BUILD.bazel b/internal/editionssupport/BUILD.bazel
---- a/internal/editionssupport/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/editionssupport/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/editionssupport/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1481,7 +1579,7 @@ diff -urN a/internal/editionssupport/BUILD.bazel b/internal/editionssupport/BUIL
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/encoding/defval/BUILD.bazel b/internal/encoding/defval/BUILD.bazel
---- a/internal/encoding/defval/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/encoding/defval/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/encoding/defval/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,29 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1514,7 +1612,7 @@ diff -urN a/internal/encoding/defval/BUILD.bazel b/internal/encoding/defval/BUIL
 +    ],
 +)
 diff -urN a/internal/encoding/json/BUILD.bazel b/internal/encoding/json/BUILD.bazel
---- a/internal/encoding/json/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/encoding/json/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/encoding/json/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,40 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1558,7 +1656,7 @@ diff -urN a/internal/encoding/json/BUILD.bazel b/internal/encoding/json/BUILD.ba
 +    ],
 +)
 diff -urN a/internal/encoding/messageset/BUILD.bazel b/internal/encoding/messageset/BUILD.bazel
---- a/internal/encoding/messageset/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/encoding/messageset/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/encoding/messageset/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1581,7 +1679,7 @@ diff -urN a/internal/encoding/messageset/BUILD.bazel b/internal/encoding/message
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/encoding/tag/BUILD.bazel b/internal/encoding/tag/BUILD.bazel
---- a/internal/encoding/tag/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/encoding/tag/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/encoding/tag/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,32 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1617,7 +1715,7 @@ diff -urN a/internal/encoding/tag/BUILD.bazel b/internal/encoding/tag/BUILD.baze
 +    ],
 +)
 diff -urN a/internal/encoding/text/BUILD.bazel b/internal/encoding/text/BUILD.bazel
---- a/internal/encoding/text/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/encoding/text/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/encoding/text/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,41 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1662,7 +1760,7 @@ diff -urN a/internal/encoding/text/BUILD.bazel b/internal/encoding/text/BUILD.ba
 +    ],
 +)
 diff -urN a/internal/errors/BUILD.bazel b/internal/errors/BUILD.bazel
---- a/internal/errors/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/errors/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/errors/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1687,7 +1785,7 @@ diff -urN a/internal/errors/BUILD.bazel b/internal/errors/BUILD.bazel
 +    embed = [":errors"],
 +)
 diff -urN a/internal/filedesc/BUILD.bazel b/internal/filedesc/BUILD.bazel
---- a/internal/filedesc/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/filedesc/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/filedesc/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,57 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1703,6 +1801,7 @@ diff -urN a/internal/filedesc/BUILD.bazel b/internal/filedesc/BUILD.bazel
 +        "desc_list_gen.go",
 +        "editions.go",
 +        "placeholder.go",
++        "presence.go",
 +    ],
 +    importpath = "google.golang.org/protobuf/internal/filedesc",
 +    visibility = ["//:__subpackages__"],
@@ -1739,7 +1838,6 @@ diff -urN a/internal/filedesc/BUILD.bazel b/internal/filedesc/BUILD.bazel
 +        ":filedesc",
 +        "//internal/detrand",
 +        "//internal/testprotos/test",
-+        "//internal/testprotos/test/weak1",
 +        "//proto",
 +        "//reflect/protodesc",
 +        "//reflect/protoreflect",
@@ -1748,7 +1846,7 @@ diff -urN a/internal/filedesc/BUILD.bazel b/internal/filedesc/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/filetype/BUILD.bazel b/internal/filetype/BUILD.bazel
---- a/internal/filetype/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/filetype/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/filetype/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1773,7 +1871,7 @@ diff -urN a/internal/filetype/BUILD.bazel b/internal/filetype/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/flags/BUILD.bazel b/internal/flags/BUILD.bazel
---- a/internal/flags/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/flags/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/flags/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,17 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1794,7 +1892,7 @@ diff -urN a/internal/flags/BUILD.bazel b/internal/flags/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/fuzz/jsonfuzz/BUILD.bazel b/internal/fuzz/jsonfuzz/BUILD.bazel
---- a/internal/fuzz/jsonfuzz/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/fuzz/jsonfuzz/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/fuzz/jsonfuzz/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,26 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1824,7 +1922,7 @@ diff -urN a/internal/fuzz/jsonfuzz/BUILD.bazel b/internal/fuzz/jsonfuzz/BUILD.ba
 +    deps = ["//internal/fuzztest"],
 +)
 diff -urN a/internal/fuzz/textfuzz/BUILD.bazel b/internal/fuzz/textfuzz/BUILD.bazel
---- a/internal/fuzz/textfuzz/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/fuzz/textfuzz/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/fuzz/textfuzz/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,26 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1854,7 +1952,7 @@ diff -urN a/internal/fuzz/textfuzz/BUILD.bazel b/internal/fuzz/textfuzz/BUILD.ba
 +    deps = ["//internal/fuzztest"],
 +)
 diff -urN a/internal/fuzz/wirefuzz/BUILD.bazel b/internal/fuzz/wirefuzz/BUILD.bazel
---- a/internal/fuzz/wirefuzz/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/fuzz/wirefuzz/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/fuzz/wirefuzz/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,28 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1886,7 +1984,7 @@ diff -urN a/internal/fuzz/wirefuzz/BUILD.bazel b/internal/fuzz/wirefuzz/BUILD.ba
 +    deps = ["//internal/fuzztest"],
 +)
 diff -urN a/internal/fuzztest/BUILD.bazel b/internal/fuzztest/BUILD.bazel
---- a/internal/fuzztest/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/fuzztest/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/fuzztest/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,14 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1904,7 +2002,7 @@ diff -urN a/internal/fuzztest/BUILD.bazel b/internal/fuzztest/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/genid/BUILD.bazel b/internal/genid/BUILD.bazel
---- a/internal/genid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/genid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/genid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,33 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -1941,7 +2039,7 @@ diff -urN a/internal/genid/BUILD.bazel b/internal/genid/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/impl/BUILD.bazel b/internal/impl/BUILD.bazel
---- a/internal/impl/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/impl/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/impl/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,130 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -1991,7 +2089,6 @@ diff -urN a/internal/impl/BUILD.bazel b/internal/impl/BUILD.bazel
 +        "pointer_unsafe_opaque.go",
 +        "presence.go",
 +        "validate.go",
-+        "weak.go",
 +    ],
 +    importpath = "google.golang.org/protobuf/internal/impl",
 +    visibility = ["//:__subpackages__"],
@@ -2067,6 +2164,7 @@ diff -urN a/internal/impl/BUILD.bazel b/internal/impl/BUILD.bazel
 +        "//reflect/protoreflect",
 +        "//reflect/protoregistry",
 +        "//runtime/protoiface",
++        "//runtime/protoimpl",
 +        "//testing/protocmp",
 +        "//testing/protopack",
 +        "//types/descriptorpb",
@@ -2075,7 +2173,7 @@ diff -urN a/internal/impl/BUILD.bazel b/internal/impl/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/msgfmt/BUILD.bazel b/internal/msgfmt/BUILD.bazel
---- a/internal/msgfmt/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/msgfmt/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/msgfmt/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,43 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -2122,7 +2220,7 @@ diff -urN a/internal/msgfmt/BUILD.bazel b/internal/msgfmt/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/order/BUILD.bazel b/internal/order/BUILD.bazel
---- a/internal/order/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/order/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/order/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,28 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -2154,7 +2252,7 @@ diff -urN a/internal/order/BUILD.bazel b/internal/order/BUILD.bazel
 +    ],
 +)
 diff -urN a/internal/pragma/BUILD.bazel b/internal/pragma/BUILD.bazel
---- a/internal/pragma/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/pragma/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/pragma/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,14 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2172,7 +2270,7 @@ diff -urN a/internal/pragma/BUILD.bazel b/internal/pragma/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/protobuild/BUILD.bazel b/internal/protobuild/BUILD.bazel
---- a/internal/protobuild/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/protobuild/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/protobuild/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2194,7 +2292,7 @@ diff -urN a/internal/protobuild/BUILD.bazel b/internal/protobuild/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/protolazy/BUILD.bazel b/internal/protolazy/BUILD.bazel
---- a/internal/protolazy/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/protolazy/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/protolazy/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,22 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2220,7 +2318,7 @@ diff -urN a/internal/protolazy/BUILD.bazel b/internal/protolazy/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/protolegacy/BUILD.bazel b/internal/protolegacy/BUILD.bazel
---- a/internal/protolegacy/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/protolegacy/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/protolegacy/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2244,7 +2342,7 @@ diff -urN a/internal/protolegacy/BUILD.bazel b/internal/protolegacy/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/race_test/file_desc_init/BUILD.bazel b/internal/race_test/file_desc_init/BUILD.bazel
---- a/internal/race_test/file_desc_init/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/race_test/file_desc_init/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/race_test/file_desc_init/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,11 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -2259,15 +2357,16 @@ diff -urN a/internal/race_test/file_desc_init/BUILD.bazel b/internal/race_test/f
 +    ],
 +)
 diff -urN a/internal/race_test/lazy/BUILD.bazel b/internal/race_test/lazy/BUILD.bazel
---- a/internal/race_test/lazy/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/race_test/lazy/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/race_test/lazy/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
 +
 +go_test(
 +    name = "lazy_test",
 +    srcs = ["lazy_race_test.go"],
 +    deps = [
++        "//internal/impl",
 +        "//internal/test/race",
 +        "//internal/testprotos/mixed",
 +        "//internal/testprotos/testeditions/testeditions_opaque",
@@ -2275,7 +2374,7 @@ diff -urN a/internal/race_test/lazy/BUILD.bazel b/internal/race_test/lazy/BUILD.
 +    ],
 +)
 diff -urN a/internal/race_test/messageset_extension_init/BUILD.bazel b/internal/race_test/messageset_extension_init/BUILD.bazel
---- a/internal/race_test/messageset_extension_init/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/race_test/messageset_extension_init/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/race_test/messageset_extension_init/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,7 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -2286,7 +2385,7 @@ diff -urN a/internal/race_test/messageset_extension_init/BUILD.bazel b/internal/
 +    deps = ["//internal/testprotos/messageset/msetextpb"],
 +)
 diff -urN a/internal/reflection_test/BUILD.bazel b/internal/reflection_test/BUILD.bazel
---- a/internal/reflection_test/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/reflection_test/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/reflection_test/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,22 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_test")
@@ -2312,7 +2411,7 @@ diff -urN a/internal/reflection_test/BUILD.bazel b/internal/reflection_test/BUIL
 +    ],
 +)
 diff -urN a/internal/set/BUILD.bazel b/internal/set/BUILD.bazel
---- a/internal/set/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/set/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/set/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -2336,17 +2435,16 @@ diff -urN a/internal/set/BUILD.bazel b/internal/set/BUILD.bazel
 +    embed = [":set"],
 +)
 diff -urN a/internal/strs/BUILD.bazel b/internal/strs/BUILD.bazel
---- a/internal/strs/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/strs/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/strs/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,27 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 +
 +go_library(
 +    name = "strs",
 +    srcs = [
 +        "strings.go",
-+        "strings_unsafe_go120.go",
-+        "strings_unsafe_go121.go",
++        "strings_unsafe.go",
 +    ],
 +    importpath = "google.golang.org/protobuf/internal/strs",
 +    visibility = ["//:__subpackages__"],
@@ -2368,7 +2466,7 @@ diff -urN a/internal/strs/BUILD.bazel b/internal/strs/BUILD.bazel
 +    embed = [":strs"],
 +)
 diff -urN a/internal/test/race/BUILD.bazel b/internal/test/race/BUILD.bazel
---- a/internal/test/race/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/test/race/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/test/race/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,17 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2389,7 +2487,7 @@ diff -urN a/internal/test/race/BUILD.bazel b/internal/test/race/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/annotation/BUILD.bazel b/internal/testprotos/annotation/BUILD.bazel
---- a/internal/testprotos/annotation/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/annotation/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/annotation/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2412,7 +2510,7 @@ diff -urN a/internal/testprotos/annotation/BUILD.bazel b/internal/testprotos/ann
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/benchmarks/BUILD.bazel b/internal/testprotos/benchmarks/BUILD.bazel
---- a/internal/testprotos/benchmarks/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/benchmarks/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/benchmarks/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2434,7 +2532,7 @@ diff -urN a/internal/testprotos/benchmarks/BUILD.bazel b/internal/testprotos/ben
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/benchmarks/datasets/google_message1/proto2/BUILD.bazel b/internal/testprotos/benchmarks/datasets/google_message1/proto2/BUILD.bazel
---- a/internal/testprotos/benchmarks/datasets/google_message1/proto2/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/benchmarks/datasets/google_message1/proto2/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/benchmarks/datasets/google_message1/proto2/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2456,7 +2554,7 @@ diff -urN a/internal/testprotos/benchmarks/datasets/google_message1/proto2/BUILD
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/benchmarks/datasets/google_message1/proto3/BUILD.bazel b/internal/testprotos/benchmarks/datasets/google_message1/proto3/BUILD.bazel
---- a/internal/testprotos/benchmarks/datasets/google_message1/proto3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/benchmarks/datasets/google_message1/proto3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/benchmarks/datasets/google_message1/proto3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2478,7 +2576,7 @@ diff -urN a/internal/testprotos/benchmarks/datasets/google_message1/proto3/BUILD
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/benchmarks/datasets/google_message2/BUILD.bazel b/internal/testprotos/benchmarks/datasets/google_message2/BUILD.bazel
---- a/internal/testprotos/benchmarks/datasets/google_message2/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/benchmarks/datasets/google_message2/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/benchmarks/datasets/google_message2/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2500,7 +2598,7 @@ diff -urN a/internal/testprotos/benchmarks/datasets/google_message2/BUILD.bazel 
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/benchmarks/datasets/google_message3/BUILD.bazel b/internal/testprotos/benchmarks/datasets/google_message3/BUILD.bazel
---- a/internal/testprotos/benchmarks/datasets/google_message3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/benchmarks/datasets/google_message3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/benchmarks/datasets/google_message3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,28 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2532,7 +2630,7 @@ diff -urN a/internal/testprotos/benchmarks/datasets/google_message3/BUILD.bazel 
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/benchmarks/datasets/google_message4/BUILD.bazel b/internal/testprotos/benchmarks/datasets/google_message4/BUILD.bazel
---- a/internal/testprotos/benchmarks/datasets/google_message4/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/benchmarks/datasets/google_message4/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/benchmarks/datasets/google_message4/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,23 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2559,7 +2657,7 @@ diff -urN a/internal/testprotos/benchmarks/datasets/google_message4/BUILD.bazel 
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/benchmarks/micro/BUILD.bazel b/internal/testprotos/benchmarks/micro/BUILD.bazel
---- a/internal/testprotos/benchmarks/micro/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/benchmarks/micro/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/benchmarks/micro/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2581,7 +2679,7 @@ diff -urN a/internal/testprotos/benchmarks/micro/BUILD.bazel b/internal/testprot
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/conformance/BUILD.bazel b/internal/testprotos/conformance/BUILD.bazel
---- a/internal/testprotos/conformance/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/conformance/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/conformance/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,28 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2613,7 +2711,7 @@ diff -urN a/internal/testprotos/conformance/BUILD.bazel b/internal/testprotos/co
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/conformance/editions/BUILD.bazel b/internal/testprotos/conformance/editions/BUILD.bazel
---- a/internal/testprotos/conformance/editions/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/conformance/editions/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/conformance/editions/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2635,7 +2733,7 @@ diff -urN a/internal/testprotos/conformance/editions/BUILD.bazel b/internal/test
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/conformance/editionsmigration/BUILD.bazel b/internal/testprotos/conformance/editionsmigration/BUILD.bazel
---- a/internal/testprotos/conformance/editionsmigration/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/conformance/editionsmigration/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/conformance/editionsmigration/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,27 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2666,7 +2764,7 @@ diff -urN a/internal/testprotos/conformance/editionsmigration/BUILD.bazel b/inte
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/editionsfuzztest/BUILD.bazel b/internal/testprotos/editionsfuzztest/BUILD.bazel
---- a/internal/testprotos/editionsfuzztest/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/editionsfuzztest/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/editionsfuzztest/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,24 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2694,7 +2792,7 @@ diff -urN a/internal/testprotos/editionsfuzztest/BUILD.bazel b/internal/testprot
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/enums/BUILD.bazel b/internal/testprotos/enums/BUILD.bazel
---- a/internal/testprotos/enums/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/enums/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/enums/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2716,7 +2814,7 @@ diff -urN a/internal/testprotos/enums/BUILD.bazel b/internal/testprotos/enums/BU
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/enums/enums_hybrid/BUILD.bazel b/internal/testprotos/enums/enums_hybrid/BUILD.bazel
---- a/internal/testprotos/enums/enums_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/enums/enums_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/enums/enums_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2739,7 +2837,7 @@ diff -urN a/internal/testprotos/enums/enums_hybrid/BUILD.bazel b/internal/testpr
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/enums/enums_opaque/BUILD.bazel b/internal/testprotos/enums/enums_opaque/BUILD.bazel
---- a/internal/testprotos/enums/enums_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/enums/enums_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/enums/enums_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2762,7 +2860,7 @@ diff -urN a/internal/testprotos/enums/enums_opaque/BUILD.bazel b/internal/testpr
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/examples/ext/BUILD.bazel b/internal/testprotos/examples/ext/BUILD.bazel
---- a/internal/testprotos/examples/ext/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/examples/ext/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/examples/ext/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2785,9 +2883,9 @@ diff -urN a/internal/testprotos/examples/ext/BUILD.bazel b/internal/testprotos/e
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/fieldtrack/BUILD.bazel b/internal/testprotos/fieldtrack/BUILD.bazel
---- a/internal/testprotos/fieldtrack/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/fieldtrack/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/fieldtrack/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
 +
 +go_library(
@@ -2798,7 +2896,6 @@ diff -urN a/internal/testprotos/fieldtrack/BUILD.bazel b/internal/testprotos/fie
 +    deps = [
 +        "//internal/testprotos/annotation",
 +        "//internal/testprotos/test",
-+        "//proto",
 +        "//reflect/protoreflect",
 +        "//runtime/protoimpl",
 +    ],
@@ -2810,7 +2907,7 @@ diff -urN a/internal/testprotos/fieldtrack/BUILD.bazel b/internal/testprotos/fie
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/fuzz/BUILD.bazel b/internal/testprotos/fuzz/BUILD.bazel
---- a/internal/testprotos/fuzz/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/fuzz/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/fuzz/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2834,7 +2931,7 @@ diff -urN a/internal/testprotos/fuzz/BUILD.bazel b/internal/testprotos/fuzz/BUIL
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/irregular/BUILD.bazel b/internal/testprotos/irregular/BUILD.bazel
---- a/internal/testprotos/irregular/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/irregular/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/irregular/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,25 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2863,7 +2960,7 @@ diff -urN a/internal/testprotos/irregular/BUILD.bazel b/internal/testprotos/irre
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/lazy/BUILD.bazel b/internal/testprotos/lazy/BUILD.bazel
---- a/internal/testprotos/lazy/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/lazy/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/lazy/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,24 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2891,7 +2988,7 @@ diff -urN a/internal/testprotos/lazy/BUILD.bazel b/internal/testprotos/lazy/BUIL
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/lazy/lazy_hybrid/BUILD.bazel b/internal/testprotos/lazy/lazy_hybrid/BUILD.bazel
---- a/internal/testprotos/lazy/lazy_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/lazy/lazy_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/lazy/lazy_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2914,7 +3011,7 @@ diff -urN a/internal/testprotos/lazy/lazy_hybrid/BUILD.bazel b/internal/testprot
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/lazy/lazy_opaque/BUILD.bazel b/internal/testprotos/lazy/lazy_opaque/BUILD.bazel
---- a/internal/testprotos/lazy/lazy_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/lazy/lazy_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/lazy/lazy_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2937,7 +3034,7 @@ diff -urN a/internal/testprotos/lazy/lazy_opaque/BUILD.bazel b/internal/testprot
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/BUILD.bazel b/internal/testprotos/legacy/BUILD.bazel
---- a/internal/testprotos/legacy/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,30 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -2971,7 +3068,7 @@ diff -urN a/internal/testprotos/legacy/BUILD.bazel b/internal/testprotos/legacy/
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/bug1052/BUILD.bazel b/internal/testprotos/legacy/bug1052/BUILD.bazel
---- a/internal/testprotos/legacy/bug1052/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/bug1052/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/bug1052/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,24 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -2999,7 +3096,7 @@ diff -urN a/internal/testprotos/legacy/bug1052/BUILD.bazel b/internal/testprotos
 +    deps = [":bug1052"],
 +)
 diff -urN a/internal/testprotos/legacy/proto2_20160225_2fc053c5/BUILD.bazel b/internal/testprotos/legacy/proto2_20160225_2fc053c5/BUILD.bazel
---- a/internal/testprotos/legacy/proto2_20160225_2fc053c5/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto2_20160225_2fc053c5/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto2_20160225_2fc053c5/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3018,7 +3115,7 @@ diff -urN a/internal/testprotos/legacy/proto2_20160225_2fc053c5/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto2_20160519_a4ab9ec5/BUILD.bazel b/internal/testprotos/legacy/proto2_20160519_a4ab9ec5/BUILD.bazel
---- a/internal/testprotos/legacy/proto2_20160519_a4ab9ec5/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto2_20160519_a4ab9ec5/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto2_20160519_a4ab9ec5/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3037,7 +3134,7 @@ diff -urN a/internal/testprotos/legacy/proto2_20160519_a4ab9ec5/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto2_20180125_92554152/BUILD.bazel b/internal/testprotos/legacy/proto2_20180125_92554152/BUILD.bazel
---- a/internal/testprotos/legacy/proto2_20180125_92554152/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto2_20180125_92554152/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto2_20180125_92554152/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3056,7 +3153,7 @@ diff -urN a/internal/testprotos/legacy/proto2_20180125_92554152/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto2_20180430_b4deda09/BUILD.bazel b/internal/testprotos/legacy/proto2_20180430_b4deda09/BUILD.bazel
---- a/internal/testprotos/legacy/proto2_20180430_b4deda09/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto2_20180430_b4deda09/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto2_20180430_b4deda09/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3075,7 +3172,7 @@ diff -urN a/internal/testprotos/legacy/proto2_20180430_b4deda09/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto2_20180814_aa810b61/BUILD.bazel b/internal/testprotos/legacy/proto2_20180814_aa810b61/BUILD.bazel
---- a/internal/testprotos/legacy/proto2_20180814_aa810b61/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto2_20180814_aa810b61/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto2_20180814_aa810b61/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3094,7 +3191,7 @@ diff -urN a/internal/testprotos/legacy/proto2_20180814_aa810b61/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto2_20190205_c823c79e/BUILD.bazel b/internal/testprotos/legacy/proto2_20190205_c823c79e/BUILD.bazel
---- a/internal/testprotos/legacy/proto2_20190205_c823c79e/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto2_20190205_c823c79e/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto2_20190205_c823c79e/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3113,7 +3210,7 @@ diff -urN a/internal/testprotos/legacy/proto2_20190205_c823c79e/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto3_20160225_2fc053c5/BUILD.bazel b/internal/testprotos/legacy/proto3_20160225_2fc053c5/BUILD.bazel
---- a/internal/testprotos/legacy/proto3_20160225_2fc053c5/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto3_20160225_2fc053c5/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto3_20160225_2fc053c5/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3132,7 +3229,7 @@ diff -urN a/internal/testprotos/legacy/proto3_20160225_2fc053c5/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto3_20160519_a4ab9ec5/BUILD.bazel b/internal/testprotos/legacy/proto3_20160519_a4ab9ec5/BUILD.bazel
---- a/internal/testprotos/legacy/proto3_20160519_a4ab9ec5/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto3_20160519_a4ab9ec5/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto3_20160519_a4ab9ec5/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3151,7 +3248,7 @@ diff -urN a/internal/testprotos/legacy/proto3_20160519_a4ab9ec5/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto3_20180125_92554152/BUILD.bazel b/internal/testprotos/legacy/proto3_20180125_92554152/BUILD.bazel
---- a/internal/testprotos/legacy/proto3_20180125_92554152/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto3_20180125_92554152/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto3_20180125_92554152/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3170,7 +3267,7 @@ diff -urN a/internal/testprotos/legacy/proto3_20180125_92554152/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto3_20180430_b4deda09/BUILD.bazel b/internal/testprotos/legacy/proto3_20180430_b4deda09/BUILD.bazel
---- a/internal/testprotos/legacy/proto3_20180430_b4deda09/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto3_20180430_b4deda09/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto3_20180430_b4deda09/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3189,7 +3286,7 @@ diff -urN a/internal/testprotos/legacy/proto3_20180430_b4deda09/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto3_20180814_aa810b61/BUILD.bazel b/internal/testprotos/legacy/proto3_20180814_aa810b61/BUILD.bazel
---- a/internal/testprotos/legacy/proto3_20180814_aa810b61/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto3_20180814_aa810b61/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto3_20180814_aa810b61/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3208,7 +3305,7 @@ diff -urN a/internal/testprotos/legacy/proto3_20180814_aa810b61/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/legacy/proto3_20190205_c823c79e/BUILD.bazel b/internal/testprotos/legacy/proto3_20190205_c823c79e/BUILD.bazel
---- a/internal/testprotos/legacy/proto3_20190205_c823c79e/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/legacy/proto3_20190205_c823c79e/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/legacy/proto3_20190205_c823c79e/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3227,7 +3324,7 @@ diff -urN a/internal/testprotos/legacy/proto3_20190205_c823c79e/BUILD.bazel b/in
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/messageset/messagesetpb/BUILD.bazel b/internal/testprotos/messageset/messagesetpb/BUILD.bazel
---- a/internal/testprotos/messageset/messagesetpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/messageset/messagesetpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/messageset/messagesetpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3249,7 +3346,7 @@ diff -urN a/internal/testprotos/messageset/messagesetpb/BUILD.bazel b/internal/t
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/messageset/messagesetpb/messagesetpb_hybrid/BUILD.bazel b/internal/testprotos/messageset/messagesetpb/messagesetpb_hybrid/BUILD.bazel
---- a/internal/testprotos/messageset/messagesetpb/messagesetpb_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/messageset/messagesetpb/messagesetpb_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/messageset/messagesetpb/messagesetpb_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3272,7 +3369,7 @@ diff -urN a/internal/testprotos/messageset/messagesetpb/messagesetpb_hybrid/BUIL
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/messageset/messagesetpb/messagesetpb_opaque/BUILD.bazel b/internal/testprotos/messageset/messagesetpb/messagesetpb_opaque/BUILD.bazel
---- a/internal/testprotos/messageset/messagesetpb/messagesetpb_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/messageset/messagesetpb/messagesetpb_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/messageset/messagesetpb/messagesetpb_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3295,7 +3392,7 @@ diff -urN a/internal/testprotos/messageset/messagesetpb/messagesetpb_opaque/BUIL
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/messageset/msetextpb/BUILD.bazel b/internal/testprotos/messageset/msetextpb/BUILD.bazel
---- a/internal/testprotos/messageset/msetextpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/messageset/msetextpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/messageset/msetextpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3318,7 +3415,7 @@ diff -urN a/internal/testprotos/messageset/msetextpb/BUILD.bazel b/internal/test
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/messageset/msetextpb/msetextpb_hybrid/BUILD.bazel b/internal/testprotos/messageset/msetextpb/msetextpb_hybrid/BUILD.bazel
---- a/internal/testprotos/messageset/msetextpb/msetextpb_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/messageset/msetextpb/msetextpb_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/messageset/msetextpb/msetextpb_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3342,7 +3439,7 @@ diff -urN a/internal/testprotos/messageset/msetextpb/msetextpb_hybrid/BUILD.baze
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/messageset/msetextpb/msetextpb_opaque/BUILD.bazel b/internal/testprotos/messageset/msetextpb/msetextpb_opaque/BUILD.bazel
---- a/internal/testprotos/messageset/msetextpb/msetextpb_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/messageset/msetextpb/msetextpb_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/messageset/msetextpb/msetextpb_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3366,7 +3463,7 @@ diff -urN a/internal/testprotos/messageset/msetextpb/msetextpb_opaque/BUILD.baze
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/mixed/BUILD.bazel b/internal/testprotos/mixed/BUILD.bazel
---- a/internal/testprotos/mixed/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/mixed/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/mixed/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3389,7 +3486,7 @@ diff -urN a/internal/testprotos/mixed/BUILD.bazel b/internal/testprotos/mixed/BU
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/news/BUILD.bazel b/internal/testprotos/news/BUILD.bazel
---- a/internal/testprotos/news/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/news/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/news/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3413,7 +3510,7 @@ diff -urN a/internal/testprotos/news/BUILD.bazel b/internal/testprotos/news/BUIL
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/nullable/BUILD.bazel b/internal/testprotos/nullable/BUILD.bazel
---- a/internal/testprotos/nullable/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/nullable/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/nullable/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,33 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -3450,7 +3547,7 @@ diff -urN a/internal/testprotos/nullable/BUILD.bazel b/internal/testprotos/nulla
 +    ],
 +)
 diff -urN a/internal/testprotos/order/BUILD.bazel b/internal/testprotos/order/BUILD.bazel
---- a/internal/testprotos/order/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/order/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/order/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3472,7 +3569,7 @@ diff -urN a/internal/testprotos/order/BUILD.bazel b/internal/testprotos/order/BU
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/race/extender/BUILD.bazel b/internal/testprotos/race/extender/BUILD.bazel
---- a/internal/testprotos/race/extender/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/race/extender/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/race/extender/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3495,7 +3592,7 @@ diff -urN a/internal/testprotos/race/extender/BUILD.bazel b/internal/testprotos/
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/race/message/BUILD.bazel b/internal/testprotos/race/message/BUILD.bazel
---- a/internal/testprotos/race/message/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/race/message/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/race/message/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3517,7 +3614,7 @@ diff -urN a/internal/testprotos/race/message/BUILD.bazel b/internal/testprotos/r
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/registry/BUILD.bazel b/internal/testprotos/registry/BUILD.bazel
---- a/internal/testprotos/registry/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/registry/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/registry/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3539,7 +3636,7 @@ diff -urN a/internal/testprotos/registry/BUILD.bazel b/internal/testprotos/regis
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/required/BUILD.bazel b/internal/testprotos/required/BUILD.bazel
---- a/internal/testprotos/required/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/required/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/required/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3561,7 +3658,7 @@ diff -urN a/internal/testprotos/required/BUILD.bazel b/internal/testprotos/requi
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/required/required_hybrid/BUILD.bazel b/internal/testprotos/required/required_hybrid/BUILD.bazel
---- a/internal/testprotos/required/required_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/required/required_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/required/required_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3584,7 +3681,7 @@ diff -urN a/internal/testprotos/required/required_hybrid/BUILD.bazel b/internal/
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/required/required_opaque/BUILD.bazel b/internal/testprotos/required/required_opaque/BUILD.bazel
---- a/internal/testprotos/required/required_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/required/required_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/required/required_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3607,9 +3704,9 @@ diff -urN a/internal/testprotos/required/required_opaque/BUILD.bazel b/internal/
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/test/BUILD.bazel b/internal/testprotos/test/BUILD.bazel
---- a/internal/testprotos/test/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/test/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/test/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,25 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
 +
 +go_library(
@@ -3625,7 +3722,6 @@ diff -urN a/internal/testprotos/test/BUILD.bazel b/internal/testprotos/test/BUIL
 +    deps = [
 +        "//internal/testprotos/enums",
 +        "//internal/testprotos/required",
-+        "//proto",
 +        "//reflect/protoreflect",
 +        "//runtime/protoimpl",
 +    ],
@@ -3636,52 +3732,8 @@ diff -urN a/internal/testprotos/test/BUILD.bazel b/internal/testprotos/test/BUIL
 +    actual = ":test",
 +    visibility = ["//:__subpackages__"],
 +)
-diff -urN a/internal/testprotos/test/weak1/BUILD.bazel b/internal/testprotos/test/weak1/BUILD.bazel
---- a/internal/testprotos/test/weak1/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
-+++ b/internal/testprotos/test/weak1/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,18 @@
-+load("@io_bazel_rules_go//go:def.bzl", "go_library")
-+
-+go_library(
-+    name = "weak1",
-+    srcs = ["test_weak.pb.go"],
-+    importpath = "google.golang.org/protobuf/internal/testprotos/test/weak1",
-+    visibility = ["//:__subpackages__"],
-+    deps = [
-+        "//reflect/protoreflect",
-+        "//runtime/protoimpl",
-+    ],
-+)
-+
-+alias(
-+    name = "go_default_library",
-+    actual = ":weak1",
-+    visibility = ["//:__subpackages__"],
-+)
-diff -urN a/internal/testprotos/test/weak2/BUILD.bazel b/internal/testprotos/test/weak2/BUILD.bazel
---- a/internal/testprotos/test/weak2/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
-+++ b/internal/testprotos/test/weak2/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,18 @@
-+load("@io_bazel_rules_go//go:def.bzl", "go_library")
-+
-+go_library(
-+    name = "weak2",
-+    srcs = ["test_weak.pb.go"],
-+    importpath = "google.golang.org/protobuf/internal/testprotos/test/weak2",
-+    visibility = ["//:__subpackages__"],
-+    deps = [
-+        "//reflect/protoreflect",
-+        "//runtime/protoimpl",
-+    ],
-+)
-+
-+alias(
-+    name = "go_default_library",
-+    actual = ":weak2",
-+    visibility = ["//:__subpackages__"],
-+)
 diff -urN a/internal/testprotos/test3/BUILD.bazel b/internal/testprotos/test3/BUILD.bazel
---- a/internal/testprotos/test3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/test3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/test3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,23 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3708,7 +3760,7 @@ diff -urN a/internal/testprotos/test3/BUILD.bazel b/internal/testprotos/test3/BU
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/test3/test3_hybrid/BUILD.bazel b/internal/testprotos/test3/test3_hybrid/BUILD.bazel
---- a/internal/testprotos/test3/test3_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/test3/test3_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/test3/test3_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3733,7 +3785,7 @@ diff -urN a/internal/testprotos/test3/test3_hybrid/BUILD.bazel b/internal/testpr
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/test3/test3_opaque/BUILD.bazel b/internal/testprotos/test3/test3_opaque/BUILD.bazel
---- a/internal/testprotos/test3/test3_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/test3/test3_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/test3/test3_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3758,7 +3810,7 @@ diff -urN a/internal/testprotos/test3/test3_opaque/BUILD.bazel b/internal/testpr
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/testeditions/BUILD.bazel b/internal/testprotos/testeditions/BUILD.bazel
---- a/internal/testprotos/testeditions/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/testeditions/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/testeditions/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,24 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3786,7 +3838,7 @@ diff -urN a/internal/testprotos/testeditions/BUILD.bazel b/internal/testprotos/t
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/testeditions/testeditions_hybrid/BUILD.bazel b/internal/testprotos/testeditions/testeditions_hybrid/BUILD.bazel
---- a/internal/testprotos/testeditions/testeditions_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/testeditions/testeditions_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/testeditions/testeditions_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,25 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3815,7 +3867,7 @@ diff -urN a/internal/testprotos/testeditions/testeditions_hybrid/BUILD.bazel b/i
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/testeditions/testeditions_opaque/BUILD.bazel b/internal/testprotos/testeditions/testeditions_opaque/BUILD.bazel
---- a/internal/testprotos/testeditions/testeditions_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/testeditions/testeditions_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/testeditions/testeditions_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,25 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3844,7 +3896,7 @@ diff -urN a/internal/testprotos/testeditions/testeditions_opaque/BUILD.bazel b/i
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/textpb2/BUILD.bazel b/internal/testprotos/textpb2/BUILD.bazel
---- a/internal/testprotos/textpb2/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/textpb2/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/textpb2/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,25 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3873,7 +3925,7 @@ diff -urN a/internal/testprotos/textpb2/BUILD.bazel b/internal/testprotos/textpb
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/textpb3/BUILD.bazel b/internal/testprotos/textpb3/BUILD.bazel
---- a/internal/testprotos/textpb3/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/textpb3/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/textpb3/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3895,7 +3947,7 @@ diff -urN a/internal/testprotos/textpb3/BUILD.bazel b/internal/testprotos/textpb
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/textpbeditions/BUILD.bazel b/internal/testprotos/textpbeditions/BUILD.bazel
---- a/internal/testprotos/textpbeditions/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/textpbeditions/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/textpbeditions/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,25 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3924,7 +3976,7 @@ diff -urN a/internal/testprotos/textpbeditions/BUILD.bazel b/internal/testprotos
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/textpbeditions/textpbeditions_hybrid/BUILD.bazel b/internal/testprotos/textpbeditions/textpbeditions_hybrid/BUILD.bazel
---- a/internal/testprotos/textpbeditions/textpbeditions_hybrid/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/textpbeditions/textpbeditions_hybrid/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/textpbeditions/textpbeditions_hybrid/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,26 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3954,7 +4006,7 @@ diff -urN a/internal/testprotos/textpbeditions/textpbeditions_hybrid/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/testprotos/textpbeditions/textpbeditions_opaque/BUILD.bazel b/internal/testprotos/textpbeditions/textpbeditions_opaque/BUILD.bazel
---- a/internal/testprotos/textpbeditions/textpbeditions_opaque/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/testprotos/textpbeditions/textpbeditions_opaque/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/testprotos/textpbeditions/textpbeditions_opaque/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,26 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -3984,7 +4036,7 @@ diff -urN a/internal/testprotos/textpbeditions/textpbeditions_opaque/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/version/BUILD.bazel b/internal/version/BUILD.bazel
---- a/internal/version/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/version/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/version/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,14 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4002,7 +4054,7 @@ diff -urN a/internal/version/BUILD.bazel b/internal/version/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/internal/weakdeps/BUILD.bazel b/internal/weakdeps/BUILD.bazel
---- a/internal/weakdeps/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/internal/weakdeps/BUILD.bazel	1969-12-31 16:00:00
 +++ b/internal/weakdeps/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,14 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4020,9 +4072,9 @@ diff -urN a/internal/weakdeps/BUILD.bazel b/internal/weakdeps/BUILD.bazel
 +    visibility = ["//:__subpackages__"],
 +)
 diff -urN a/proto/BUILD.bazel b/proto/BUILD.bazel
---- a/proto/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/proto/BUILD.bazel	1969-12-31 16:00:00
 +++ b/proto/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,117 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 +
 +go_library(
@@ -4095,7 +4147,6 @@ diff -urN a/proto/BUILD.bazel b/proto/BUILD.bazel
 +        "testmessages_opaque_test.go",
 +        "testmessages_test.go",
 +        "validate_test.go",
-+        "weak_test.go",
 +        "wrapperopaque_test.go",
 +    ],
 +    deps = [
@@ -4122,7 +4173,6 @@ diff -urN a/proto/BUILD.bazel b/proto/BUILD.bazel
 +        "//internal/testprotos/required",
 +        "//internal/testprotos/required/required_opaque",
 +        "//internal/testprotos/test",
-+        "//internal/testprotos/test/weak1",
 +        "//internal/testprotos/test3",
 +        "//internal/testprotos/test3/test3_hybrid",
 +        "//internal/testprotos/test3/test3_opaque",
@@ -4143,7 +4193,7 @@ diff -urN a/proto/BUILD.bazel b/proto/BUILD.bazel
 +    ],
 +)
 diff -urN a/protoadapt/BUILD.bazel b/protoadapt/BUILD.bazel
---- a/protoadapt/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/protoadapt/BUILD.bazel	1969-12-31 16:00:00
 +++ b/protoadapt/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4166,9 +4216,9 @@ diff -urN a/protoadapt/BUILD.bazel b/protoadapt/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/reflect/protodesc/BUILD.bazel b/reflect/protodesc/BUILD.bazel
---- a/reflect/protodesc/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/reflect/protodesc/BUILD.bazel	1969-12-31 16:00:00
 +++ b/reflect/protodesc/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,62 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 +
 +go_library(
@@ -4220,6 +4270,7 @@ diff -urN a/reflect/protodesc/BUILD.bazel b/reflect/protodesc/BUILD.bazel
 +        "//encoding/prototext",
 +        "//internal/filedesc",
 +        "//internal/flags",
++        "//internal/genid",
 +        "//proto",
 +        "//reflect/protoreflect",
 +        "//reflect/protoregistry",
@@ -4231,7 +4282,7 @@ diff -urN a/reflect/protodesc/BUILD.bazel b/reflect/protodesc/BUILD.bazel
 +    ],
 +)
 diff -urN a/reflect/protopath/BUILD.bazel b/reflect/protopath/BUILD.bazel
---- a/reflect/protopath/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/reflect/protopath/BUILD.bazel	1969-12-31 16:00:00
 +++ b/reflect/protopath/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,22 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4257,7 +4308,7 @@ diff -urN a/reflect/protopath/BUILD.bazel b/reflect/protopath/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/reflect/protorange/BUILD.bazel b/reflect/protorange/BUILD.bazel
---- a/reflect/protorange/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/reflect/protorange/BUILD.bazel	1969-12-31 16:00:00
 +++ b/reflect/protorange/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,46 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4307,9 +4358,9 @@ diff -urN a/reflect/protorange/BUILD.bazel b/reflect/protorange/BUILD.bazel
 +    ],
 +)
 diff -urN a/reflect/protoreflect/BUILD.bazel b/reflect/protoreflect/BUILD.bazel
---- a/reflect/protoreflect/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/reflect/protoreflect/BUILD.bazel	1969-12-31 16:00:00
 +++ b/reflect/protoreflect/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,38 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 +
 +go_library(
@@ -4323,8 +4374,7 @@ diff -urN a/reflect/protoreflect/BUILD.bazel b/reflect/protoreflect/BUILD.bazel
 +        "value.go",
 +        "value_equal.go",
 +        "value_union.go",
-+        "value_unsafe_go120.go",
-+        "value_unsafe_go121.go",
++        "value_unsafe.go",
 +    ],
 +    importpath = "google.golang.org/protobuf/reflect/protoreflect",
 +    visibility = ["//visibility:public"],
@@ -4350,7 +4400,7 @@ diff -urN a/reflect/protoreflect/BUILD.bazel b/reflect/protoreflect/BUILD.bazel
 +    embed = [":protoreflect"],
 +)
 diff -urN a/reflect/protoregistry/BUILD.bazel b/reflect/protoregistry/BUILD.bazel
---- a/reflect/protoregistry/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/reflect/protoregistry/BUILD.bazel	1969-12-31 16:00:00
 +++ b/reflect/protoregistry/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,36 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4390,7 +4440,7 @@ diff -urN a/reflect/protoregistry/BUILD.bazel b/reflect/protoregistry/BUILD.baze
 +    ],
 +)
 diff -urN a/runtime/protoiface/BUILD.bazel b/runtime/protoiface/BUILD.bazel
---- a/runtime/protoiface/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/runtime/protoiface/BUILD.bazel	1969-12-31 16:00:00
 +++ b/runtime/protoiface/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,21 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4415,7 +4465,7 @@ diff -urN a/runtime/protoiface/BUILD.bazel b/runtime/protoiface/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/runtime/protoimpl/BUILD.bazel b/runtime/protoimpl/BUILD.bazel
---- a/runtime/protoimpl/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/runtime/protoimpl/BUILD.bazel	1969-12-31 16:00:00
 +++ b/runtime/protoimpl/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,24 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4443,7 +4493,7 @@ diff -urN a/runtime/protoimpl/BUILD.bazel b/runtime/protoimpl/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/runtime/protolazy/BUILD.bazel b/runtime/protolazy/BUILD.bazel
---- a/runtime/protolazy/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/runtime/protolazy/BUILD.bazel	1969-12-31 16:00:00
 +++ b/runtime/protolazy/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,15 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4462,7 +4512,7 @@ diff -urN a/runtime/protolazy/BUILD.bazel b/runtime/protolazy/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/testing/protocmp/BUILD.bazel b/testing/protocmp/BUILD.bazel
---- a/testing/protocmp/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/testing/protocmp/BUILD.bazel	1969-12-31 16:00:00
 +++ b/testing/protocmp/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,53 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4519,7 +4569,7 @@ diff -urN a/testing/protocmp/BUILD.bazel b/testing/protocmp/BUILD.bazel
 +    ],
 +)
 diff -urN a/testing/protopack/BUILD.bazel b/testing/protopack/BUILD.bazel
---- a/testing/protopack/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/testing/protopack/BUILD.bazel	1969-12-31 16:00:00
 +++ b/testing/protopack/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,31 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4554,9 +4604,9 @@ diff -urN a/testing/protopack/BUILD.bazel b/testing/protopack/BUILD.bazel
 +    ],
 +)
 diff -urN a/testing/prototest/BUILD.bazel b/testing/prototest/BUILD.bazel
---- a/testing/prototest/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/testing/prototest/BUILD.bazel	1969-12-31 16:00:00
 +++ b/testing/prototest/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,40 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 +
 +go_library(
@@ -4587,13 +4637,10 @@ diff -urN a/testing/prototest/BUILD.bazel b/testing/prototest/BUILD.bazel
 +    srcs = ["prototest_test.go"],
 +    deps = [
 +        ":prototest",
-+        "//internal/flags",
 +        "//internal/testprotos/irregular",
 +        "//internal/testprotos/legacy",
 +        "//internal/testprotos/legacy/proto2_20160225_2fc053c5",
 +        "//internal/testprotos/test",
-+        "//internal/testprotos/test/weak1",
-+        "//internal/testprotos/test/weak2",
 +        "//internal/testprotos/test3",
 +        "//internal/testprotos/testeditions",
 +        "//proto",
@@ -4601,7 +4648,7 @@ diff -urN a/testing/prototest/BUILD.bazel b/testing/prototest/BUILD.bazel
 +    ],
 +)
 diff -urN a/types/descriptorpb/BUILD.bazel b/types/descriptorpb/BUILD.bazel
---- a/types/descriptorpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/descriptorpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/descriptorpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4623,7 +4670,7 @@ diff -urN a/types/descriptorpb/BUILD.bazel b/types/descriptorpb/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/types/dynamicpb/BUILD.bazel b/types/dynamicpb/BUILD.bazel
---- a/types/dynamicpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/dynamicpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/dynamicpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,43 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4670,7 +4717,7 @@ diff -urN a/types/dynamicpb/BUILD.bazel b/types/dynamicpb/BUILD.bazel
 +    ],
 +)
 diff -urN a/types/gofeaturespb/BUILD.bazel b/types/gofeaturespb/BUILD.bazel
---- a/types/gofeaturespb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/gofeaturespb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/gofeaturespb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4693,7 +4740,7 @@ diff -urN a/types/gofeaturespb/BUILD.bazel b/types/gofeaturespb/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/types/known/anypb/BUILD.bazel b/types/known/anypb/BUILD.bazel
---- a/types/known/anypb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/anypb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/anypb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,35 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4732,7 +4779,7 @@ diff -urN a/types/known/anypb/BUILD.bazel b/types/known/anypb/BUILD.bazel
 +    ],
 +)
 diff -urN a/types/known/apipb/BUILD.bazel b/types/known/apipb/BUILD.bazel
---- a/types/known/apipb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/apipb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/apipb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4756,7 +4803,7 @@ diff -urN a/types/known/apipb/BUILD.bazel b/types/known/apipb/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/types/known/durationpb/BUILD.bazel b/types/known/durationpb/BUILD.bazel
---- a/types/known/durationpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/durationpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/durationpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,30 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4790,7 +4837,7 @@ diff -urN a/types/known/durationpb/BUILD.bazel b/types/known/durationpb/BUILD.ba
 +    ],
 +)
 diff -urN a/types/known/emptypb/BUILD.bazel b/types/known/emptypb/BUILD.bazel
---- a/types/known/emptypb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/emptypb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/emptypb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4812,7 +4859,7 @@ diff -urN a/types/known/emptypb/BUILD.bazel b/types/known/emptypb/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/types/known/fieldmaskpb/BUILD.bazel b/types/known/fieldmaskpb/BUILD.bazel
---- a/types/known/fieldmaskpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/fieldmaskpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/fieldmaskpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,31 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4847,7 +4894,7 @@ diff -urN a/types/known/fieldmaskpb/BUILD.bazel b/types/known/fieldmaskpb/BUILD.
 +    ],
 +)
 diff -urN a/types/known/sourcecontextpb/BUILD.bazel b/types/known/sourcecontextpb/BUILD.bazel
---- a/types/known/sourcecontextpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/sourcecontextpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/sourcecontextpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4869,7 +4916,7 @@ diff -urN a/types/known/sourcecontextpb/BUILD.bazel b/types/known/sourcecontextp
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/types/known/structpb/BUILD.bazel b/types/known/structpb/BUILD.bazel
---- a/types/known/structpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/structpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/structpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,31 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4904,7 +4951,7 @@ diff -urN a/types/known/structpb/BUILD.bazel b/types/known/structpb/BUILD.bazel
 +    ],
 +)
 diff -urN a/types/known/timestamppb/BUILD.bazel b/types/known/timestamppb/BUILD.bazel
---- a/types/known/timestamppb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/timestamppb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/timestamppb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,30 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
@@ -4938,7 +4985,7 @@ diff -urN a/types/known/timestamppb/BUILD.bazel b/types/known/timestamppb/BUILD.
 +    ],
 +)
 diff -urN a/types/known/typepb/BUILD.bazel b/types/known/typepb/BUILD.bazel
---- a/types/known/typepb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/typepb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/typepb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,20 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4962,7 +5009,7 @@ diff -urN a/types/known/typepb/BUILD.bazel b/types/known/typepb/BUILD.bazel
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/types/known/wrapperspb/BUILD.bazel b/types/known/wrapperspb/BUILD.bazel
---- a/types/known/wrapperspb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/known/wrapperspb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/known/wrapperspb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,18 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")
@@ -4984,7 +5031,7 @@ diff -urN a/types/known/wrapperspb/BUILD.bazel b/types/known/wrapperspb/BUILD.ba
 +    visibility = ["//visibility:public"],
 +)
 diff -urN a/types/pluginpb/BUILD.bazel b/types/pluginpb/BUILD.bazel
---- a/types/pluginpb/BUILD.bazel	1970-01-01 00:00:00.000000000 +0000
+--- a/types/pluginpb/BUILD.bazel	1969-12-31 16:00:00
 +++ b/types/pluginpb/BUILD.bazel	2000-01-01 00:00:00.000000000 -0000
 @@ -0,0 +1,19 @@
 +load("@io_bazel_rules_go//go:def.bzl", "go_library")

@@ -179,13 +179,13 @@ def go_rules_dependencies(force = False):
     wrapper(
         http_archive,
         name = "org_golang_google_protobuf",
-        sha256 = "87fc5518c998c350c44a0feab93b236cc10b2d184d4a8b8129b8991d4d5ca584",
-        # v1.36.3, from 2025-01-15
+        sha256 = "b8ce3d827c25ba5bf2e2f2a750644c1563486c8235e7720c0d670918f4009b52",
+        # v1.36.10, latest as of 2025-12-11
         urls = [
-            "https://mirror.bazel.build/github.com/protocolbuffers/protobuf-go/archive/refs/tags/v1.36.3.zip",
-            "https://github.com/protocolbuffers/protobuf-go/archive/refs/tags/v1.36.3.zip",
+            "https://mirror.bazel.build/github.com/protocolbuffers/protobuf-go/archive/refs/tags/v1.36.10.zip",
+            "https://github.com/protocolbuffers/protobuf-go/archive/refs/tags/v1.36.10.zip",
         ],
-        strip_prefix = "protobuf-go-1.36.3",
+        strip_prefix = "protobuf-go-1.36.10",
         patches = [
             # releaser:patch-cmd gazelle -repo_root . -go_prefix google.golang.org/protobuf -go_naming_convention import_alias -proto disable_global
             Label("//third_party:org_golang_google_protobuf-gazelle.patch"),
